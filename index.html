@@ -55,9 +55,9 @@
             cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.2s;
         }
         #weekdays { display: grid; grid-template-columns: repeat(7, 1fr); background-color: #222; border-bottom: 1px solid var(--dark-border); }
-        #weekdays div { padding: 15px 0; text-align: center; font-weight: 700; color: #a0a0a0; }
+        #weekdays div { padding: 15px 0; text-align: center; font-weight: 700; color: #a0a0a0; font-size: 0.8rem; }
         #weekdays div:first-child { color: #ff6b6b; }
-        #calendar { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(140px, auto); }
+        #calendar { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(120px, auto); }
         .day {
             box-sizing: border-box; border-right: 1px solid var(--dark-border); border-top: 1px solid var(--dark-border);
             cursor: pointer; position: relative; transition: background-color 0.3s;
@@ -68,7 +68,7 @@
         .day .date { font-weight: bold; color: var(--primary-text); margin-bottom: 5px; text-align: right; padding-right: 5px; }
         .sunday .date { color: #d9534f; }
         .padding { background-color: #222; cursor: default; }
-        .task { font-size: 13px; color: white; padding: 4px 8px; border-radius: 5px; margin-bottom: 4px; cursor: pointer; }
+        .task { font-size: 12px; color: white; padding: 4px 8px; border-radius: 5px; margin-bottom: 4px; cursor: pointer; }
         #calendar-footer {
             padding: 20px; background-color: #222; border-top: 2px solid var(--dark-border);
         }
@@ -93,7 +93,7 @@
         }
         .footer-main-columns, .footer-bottom-row { 
             display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive grid */
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 20px; 
             margin-bottom: 20px; 
         }
@@ -146,14 +146,41 @@
         .save-btn { background-color: #28a745; border: none; }
         .cancel-btn { background-color: #6c757d; border: none; }
         #delete-button { background-color: #dc3545; border: none; margin-right: auto; }
+
+        /* --- Responsive Styles for Mobile --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            #main-header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            #editable-title {
+                position: static; /* Remove absolute positioning */
+                transform: none;
+                font-size: 1.2rem;
+                text-align: center;
+                order: -1; /* Make title appear first */
+            }
+            #calendar-header {
+                padding: 10px;
+            }
+            #calendar-header .month-display { font-size: 1.5rem; }
+            #calendar-header .year-display { font-size: 1rem; }
+            .footer-main-columns, .footer-bottom-row {
+                grid-template-columns: 1fr; /* Stack columns vertically */
+            }
+        }
     </style>
 </head>
 <body>
     <div id="app-container">
         <div id="main-header">
             <div class="header-buttons">
-                <button id="save-all-data">💾 บันทึกข้อมูล</button>
-                <button id="export-png">🖼️ Export เป็นรูปภาพ</button>
+                <button id="save-all-data">💾 บันทึก</button>
+                <button id="export-png">🖼️ Export</button>
             </div>
             <h1 id="editable-title" contenteditable="true">Dashboard รายงาน</h1>
             <div id="update-date"></div>
@@ -168,7 +195,7 @@
             <button id="next-month">►</button>
         </div>
         <div id="weekdays">
-            <div>อาทิตย์</div><div>จันทร์</div><div>อังคาร</div><div>พุธ</div><div>พฤหัสบดี</div><div>ศุกร์</div><div>เสาร์</div>
+            <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
         </div>
         <div id="calendar"></div>
 
@@ -217,7 +244,7 @@
                 { id: 1002, text: 'สำรวจหน้างาน', color: '#28a745', textColor: '#fff' },
             ],
             'signing_prospects': [], 'cancellation_risks': [], 'design_pipeline': [], 
-            'others': [], 'booking_risks': [], 'photo_planning': [] // Added new data key
+            'others': [], 'booking_risks': [], 'photo_planning': []
         } };
 
         let nav = 0, currentMonthKey = '', calendarTasks = {}, footerData = {}, isFirstLoad = true;
@@ -225,8 +252,8 @@
         let selectedColor = colorPalette[0];
 
         function loadAllData() {
-            const calendarData = localStorage.getItem('calendarTasks_dark_v3');
-            const footer = localStorage.getItem('footerData_dark_v3');
+            const calendarData = localStorage.getItem('calendarTasks_dark_v5'); // Updated version
+            const footer = localStorage.getItem('footerData_dark_v5');         // Updated version
             calendarTasks = calendarData ? JSON.parse(calendarData) : initialCalendarTasks;
             footerData = footer ? JSON.parse(footer) : initialFooterData;
         }
@@ -237,8 +264,8 @@
                 if (!footerData[currentMonthKey][colId + '_header']) footerData[currentMonthKey][colId + '_header'] = {};
                 footerData[currentMonthKey][colId + '_header'].text = h3.innerText;
             });
-            localStorage.setItem('calendarTasks_dark_v3', JSON.stringify(calendarTasks));
-            localStorage.setItem('footerData_dark_v3', JSON.stringify(footerData));
+            localStorage.setItem('calendarTasks_dark_v5', JSON.stringify(calendarTasks)); // Updated version
+            localStorage.setItem('footerData_dark_v5', JSON.stringify(footerData));     // Updated version
             alert('บันทึกข้อมูลทั้งหมดเรียบร้อยแล้ว!');
         }
         
@@ -421,6 +448,64 @@
             loadFooter();
         }
 
+        async function exportToPng() {
+            const appContainer = document.getElementById('app-container');
+            const originalWidth = appContainer.style.width;
+            const originalMaxWidth = appContainer.style.maxWidth;
+            const originalFlexDirection = appContainer.style.flexDirection;
+            const originalTransform = appContainer.style.transform;
+            const originalTransformOrigin = appContainer.style.transformOrigin;
+            const originalPadding = document.body.style.padding;
+            const originalOverflow = document.body.style.overflow;
+            
+            // Apply temporary styles for wider capture
+            appContainer.style.width = '1600px'; // Set a fixed wide width
+            appContainer.style.maxWidth = '1600px';
+            appContainer.style.flexDirection = 'column'; // Ensure vertical stacking for full content
+            appContainer.style.transform = 'scale(1)'; // Reset any scaling
+            appContainer.style.transformOrigin = 'top left';
+            document.body.style.padding = '0'; // Remove body padding for full capture
+            document.body.style.overflow = 'hidden'; // Hide scrollbars
+            
+            // Re-render footer to ensure it's laid out for wide screen
+            loadFooter(); 
+            // Also ensure calendar is laid out wide, though it mostly relies on CSS grid
+            loadCalendar(); 
+
+            // Give browser a moment to render the changes
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            try {
+                const canvas = await html2canvas(appContainer, {
+                    backgroundColor: '#1a1a1a', // Use background color
+                    scale: 1, // Ensure 1:1 scale for sharp image
+                    useCORS: true, // If any external images are used
+                    windowWidth: 1600, // Hint for html2canvas to render wide
+                    windowHeight: appContainer.scrollHeight // Capture full height
+                });
+
+                const link = document.createElement('a');
+                link.download = `dashboard-${currentMonthKey}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error("Error exporting image:", error);
+                alert("เกิดข้อผิดพลาดในการส่งออกรูปภาพ: " + error.message);
+            } finally {
+                // Restore original styles
+                appContainer.style.width = originalWidth;
+                appContainer.style.maxWidth = originalMaxWidth;
+                appContainer.style.flexDirection = originalFlexDirection;
+                appContainer.style.transform = originalTransform;
+                appContainer.style.transformOrigin = originalTransformOrigin;
+                document.body.style.padding = originalPadding;
+                document.body.style.overflow = originalOverflow;
+                
+                // Re-render to original responsive layout
+                loadCalendar(); 
+            }
+        }
+
         function initApp() {
             document.getElementById('task-modal').innerHTML = `<div id="modal-content"><h2>เพิ่ม/แก้ไข รายการ</h2><p id="modal-date"></p><input type="text" id="task-text"><div id="color-palette" class="color-palette-container"></div><div id="modal-buttons"><button id="delete-button">ลบ</button><button id="cancel-button" class="cancel-btn">ยกเลิก</button><button id="save-button" class="save-btn">บันทึก</button></div></div>`;
             document.getElementById('footer-modal').innerHTML = `<div id="footer-modal-content"><h2>เพิ่ม/แก้ไข รายการ</h2><input type="text" id="footer-item-text"><div id="footer-color-palette" class="color-palette-container"></div><div id="footer-modal-buttons"><button id="footer-cancel-button" class="cancel-btn">ยกเลิก</button><button id="footer-save-button" class="save-btn">บันทึก</button></div></div>`;
@@ -439,14 +524,7 @@
             document.getElementById('footer-cancel-button').addEventListener('click', () => closeModal('footer-modal'));
             document.querySelectorAll('.add-note-btn').forEach(btn => btn.onclick = () => openFooterModal(btn.closest('[data-col-id]').dataset.colId));
             document.getElementById('save-all-data').addEventListener('click', saveAllData);
-            document.getElementById('export-png').addEventListener('click', () => {
-                html2canvas(document.getElementById('app-container'), { backgroundColor: '#1a1a1a' }).then(canvas => {
-                    const link = document.createElement('a');
-                    link.download = `dashboard-${currentMonthKey}.png`;
-                    link.href = canvas.toDataURL('image/png');
-                    link.click();
-                });
-            });
+            document.getElementById('export-png').addEventListener('click', exportToPng); // Use the new export function
             loadCalendar();
         }
 
